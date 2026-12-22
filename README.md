@@ -1,116 +1,50 @@
-## Speedtest CLI Prometheus Exporter
+<div align="center">
 
-[![Docker Image Version (latest semver)](https://img.shields.io/docker/v/blackdark93/prometheus-speedtest-exporter)](https://hub.docker.com/r/blackdark93/prometheus-speedtest-exporter/tags)
+# prometheus-speedtest-exporter
 
-![](https://i.imgur.com/iIzWUre.png)
+**Prometheus exporter for the Ookla Speedtest CLI, as a Docker image.**<br>
+Track your internet download, upload, latency and packet loss in Grafana.
 
-This Docker container serves as a Prometheus exporter to gather speed test data using the official [Speedtest CLI](https://www.speedtest.net/apps/cli) and [script_exporter](https://github.com/ricoberger/script_exporter). The Docker image, [blackdark93/prometheus-speedtest-exporter](https://hub.docker.com/repository/docker/blackdark93/prometheus-speedtest-exporter), supports multiple architectures including amd64, arm6, arm7, and arm64.
+[![CI](https://github.com/BlackDark/prometheus-speedtest-exporter/actions/workflows/ci.yml/badge.svg)](https://github.com/BlackDark/prometheus-speedtest-exporter/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/BlackDark/prometheus-speedtest-exporter)](LICENSE)
+[![Docker Pulls](https://img.shields.io/docker/pulls/blackdark93/prometheus-speedtest-exporter)](https://hub.docker.com/r/blackdark93/prometheus-speedtest-exporter)
 
-## Quick Start Guide
+[Configuration](docs/configuration.md) · [Contributing](CONTRIBUTING.md)
 
-To perform a basic test of the exporter, execute the following command to run the container:
+<img src="https://i.imgur.com/iIzWUre.png" alt="Grafana dashboard with speedtest download, upload and latency graphs" width="900">
+
+</div>
+
+## Why
+
+A speed test run by hand shows one moment, not how your connection behaves over weeks.
+
+- **Official CLI**: measurements come from Ookla's own Speedtest CLI.
+- **You set the pace**: a test runs only when Prometheus scrapes.
+- **Fixed server option**: compare results against the same server.
+- **Dashboard included**: an example Grafana dashboard is in the repository.
+
+## Install
 
 ```bash
-sudo docker run --rm -p 9469:9469 blackdark93/prometheus-speedtest-exporter:main
-```
-
-Next, access the `/probe` endpoint:
-
-```bash
+docker run -d --rm -p 9469:9469 blackdark93/prometheus-speedtest-exporter:main
+sleep 2
 curl "http://localhost:9469/probe?script=speedtest"
 ```
 
-After approximately 15 to 30 seconds, you should receive output similar to this:
+Images are built for amd64 and arm64. A result takes about 15 to 30 seconds. Running the image accepts Ookla's license and GDPR terms. Then add it to Prometheus: [docs/configuration.md](docs/configuration.md#prometheus).
 
-```txt
-# HELP script_success Script exit status (0 = error, 1 = success).
-# TYPE script_success gauge
-script_success{script="speedtest"} 1
+## Features
 
-# HELP script_duration_seconds Script execution time in seconds.
-# TYPE script_duration_seconds gauge
-script_duration_seconds{script="speedtest"} 11.471082
+### Metrics
 
-# HELP script_exit_code The exit code of the script.
-# TYPE script_exit_code gauge
-script_exit_code{script="speedtest"} 0
+- **Bandwidth** for download and upload.
+- **Latency and jitter**, idle and under load.
+- **Packet loss** and test duration.
 
-# HELP speedtester_ping_jitter Jitter in milliseconds.
-# TYPE speedtester_ping_jitter gauge
-speedtester_ping_jitter{server_id="31448"} 1.150
+## More
 
-# HELP speedtester_ping_latency Average latency in milliseconds.
-# TYPE speedtester_ping_latency gauge
-speedtester_ping_latency{server_id="31448"} 8.346
-
-# HELP speedtester_download_bandwidth Download bandwidth in bits per second.
-# TYPE speedtester_download_bandwidth gauge
-speedtester_download_bandwidth{server_id="31448"} 13397023
-
-# HELP speedtester_upload_bandwidth Upload bandwidth in bits per second.
-# TYPE speedtester_upload_bandwidth gauge
-speedtester_upload_bandwidth{server_id="31448"} 4870315
-
-# HELP speedtester_packet_loss Packet loss percentage.
-# TYPE speedtester_packet_loss gauge
-speedtester_packet_loss{server_id="31448"} 0
-```
-
-## Prometheus Configuration
-
-To configure Prometheus, pass the script name as a parameter (`script`). It is recommended to use a long `scrape_interval` to minimize bandwidth usage.
-
-Example configuration:
-
-```yaml
-scrape_configs:
-  - job_name: 'speedtest'
-    metrics_path: /probe
-    params:
-      script: [speedtest]
-    static_configs:
-      - targets: ['127.0.0.1:9469']
-    scrape_interval: 60m
-    scrape_timeout: 90s
-
-  - job_name: 'script_exporter'
-    metrics_path: /metrics
-    static_configs:
-      - targets: ['127.0.0.1:9469']
-```
-
-## Grafana Dashboard
-
-An example Grafana dashboard is included and demonstrated in the screenshot above.
-
-## Testing Against Multiple Servers
-
-By default, Speedtest selects a nearby server automatically. To specify one manually, set the `server_id` environment variable in Docker Compose:
-
-```yaml
-speedtest:
-  image: "blackdark93/prometheus-speedtest-exporter:main"
-  restart: "on-failure"
-  ports:
-    - 9469:9469
-  environment:
-    - server_id=3855 # Example server ID for DTAC Bangkok
-```
-
-Metrics will include labels for each specified server ID. If adding more servers, consider extending the `scrape_timeout` to ensure completion:
-
-```yaml
-- job_name: "speedtest"
-  metrics_path: /probe
-  params:
-    script: [speedtest]
-  static_configs:
-    - targets: ['127.0.0.1:9469']
-  scrape_interval: 60m
-  scrape_timeout: 10m
-```
-
-Refer to this [searchable list](https://williamyaps.github.io/wlmjavascript/servercli.html) to find server IDs.
+- [Contributing](CONTRIBUTING.md): `mise run check`. Issues and PRs are welcome.
 
 ## Acknowledgments
 
@@ -120,3 +54,10 @@ This project is inspired by:
 - [prometheus-speedtest-exporter](https://github.com/h2xtreme/prometheus-speedtest-exporter)
 - [script_exporter](https://github.com/ricoberger/script_exporter)
 - [docker-ookla-speedtest-cli](https://github.com/pschmitt/docker-ookla-speedtest-cli)
+
+---
+
+<p align="center">
+<a href="https://github.com/BlackDark/prometheus-speedtest-exporter/issues/new">Report a bug</a> · License: <a href="LICENSE">Apache-2.0</a><br>
+<sub>This project is not affiliated with Ookla.</sub>
+</p>
