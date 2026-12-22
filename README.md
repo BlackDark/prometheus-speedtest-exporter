@@ -27,7 +27,8 @@ A speed test run by hand shows one moment, not how your connection behaves over 
 ## Install
 
 ```bash
-docker run --rm -p 9469:9469 blackdark93/prometheus-speedtest-exporter:main
+docker run -d --rm -p 9469:9469 blackdark93/prometheus-speedtest-exporter:main
+sleep 2
 curl "http://localhost:9469/probe?script=speedtest"
 ```
 

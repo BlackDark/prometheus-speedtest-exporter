@@ -92,4 +92,4 @@ The exporter also reports latency low, high and interquartile mean, plus bytes a
 
 ## Grafana
 
-Import [speedtest-exporter.json](../speedtest-exporter.json).
+Import [speedtest-exporter.json](../speedtest-exporter.json). Its panels reference the Prometheus data source UID `QwO9QpDnz`; replace it in the file with the UID of your data source before importing.
