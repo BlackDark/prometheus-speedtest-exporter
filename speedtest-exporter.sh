@@ -8,7 +8,6 @@ then
     COMMAND="${COMMAND} --server-id ${SERVER_ID}"
 fi
 
-# Function to output metrics from JSON data
 output_metrics() {
   # Run speedtest and extract only the result line (ignoring log/error lines)
   json_data=$(${COMMAND} | jq -c 'select(.type == "result")')
@@ -18,9 +17,7 @@ output_metrics() {
     exit 1
   fi
 
-  # Extract labels
-  #isp=$(echo "${json_data}" | jq -r '.isp')
-  # Not included your interface information
+  # ISP and interface details are left out of the labels.
   server_id_label=$(echo "${json_data}" | jq -r '.server.id')
   server_ip=$(echo "${json_data}" | jq -r '.server.ip')
   server_host=$(echo "${json_data}" | jq -r '.server.host')
@@ -28,7 +25,6 @@ output_metrics() {
 
   LABELS="{server_id=\"${server_id_label}\",server_ip=\"${server_ip}\",server_host=\"${server_host}\",server_name=\"${server_name}\"}"
 
-  # Extract and output each metric with comments and labels
   echo "# TYPE speedtester_ping_jitter gauge"
   echo "# HELP speedtester_ping_jitter Jitter in milliseconds"
   echo "speedtester_ping_jitter${LABELS} $(echo "${json_data}" | jq '.ping.jitter')"
@@ -106,5 +102,4 @@ output_metrics() {
   echo "speedtester_packet_loss${LABELS} $(echo "${json_data}" | jq '.packetLoss')"
 }
 
-# Execute the function with JSON data from standard input
 output_metrics
