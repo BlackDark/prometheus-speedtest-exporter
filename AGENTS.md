@@ -11,7 +11,7 @@ The required gate is `check`. Publishing stays in the separate release workflow.
 
 ## Stack
 
-Follows https://github.com/BlackDark/agent-presets/blob/main/stack/core.md. The existing shell, Bats, and Docker stack stays.
+Follows https://github.com/BlackDark/agent-presets/blob/main/stack/core.md.
 
 ## Map
 
